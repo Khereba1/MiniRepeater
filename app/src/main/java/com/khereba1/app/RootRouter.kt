@@ -73,6 +73,25 @@ object RootRouter {
         return res.exitCode == 0 && res.output.isNotBlank()
     }
 
+    fun hasIpv4Address(iface: String): Boolean {
+        val res = runRoot("""ip -4 addr show dev "$iface" 2>/dev/null | grep -q "inet " && echo YES""")
+        return res.exitCode == 0 && res.output.contains("YES")
+    }
+
+    /**
+     * Nudges an upstream Wi-Fi interface (e.g. wlan0) to scan & reconnect immediately after a brief
+     * router drop instead of waiting for Android's exponential screen-off scan backoff or blocklist.
+     * When hardReset is true (after repeated failures), cycles Wi-Fi briefly to clear any SSID ban.
+     */
+    fun nudgeWifiReconnect(iface: String = "wlan0", hardReset: Boolean = false): ShellResult {
+        val cmd = if (!hardReset) {
+            """iw dev "$iface" scan trigger >/dev/null 2>&1; /system/bin/cmd wifi start-scan >/dev/null 2>&1; echo SCAN"""
+        } else {
+            """/system/bin/svc wifi disable >/dev/null 2>&1; sleep 3; /system/bin/svc wifi enable >/dev/null 2>&1; echo CYCLE"""
+        }
+        return runRoot(cmd)
+    }
+
     /**
      * Root fallback for Android 9 where WifiP2pManager.requestGroupInfo() can return null.
      * Tries `dumpsys wifip2p` first (live active group), then p2p_supplicant.conf.

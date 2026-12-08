@@ -403,6 +403,7 @@ class RepeaterService : Service() {
             }
             refreshClientCount(foundIface)
 
+            var upstreamMissingTicks = 0
             while (isActive && !userStopped) {
                 delay(30000)
                 if (userStopped) break
@@ -414,6 +415,33 @@ class RepeaterService : Service() {
                     break
                 }
                 val useVpnNow = Prefs.isRouteViaVpn(this@RepeaterService)
+                if (activeUpstream.startsWith("wlan")) {
+                    if (RootRouter.hasIpv4Address(activeUpstream)) {
+                        if (upstreamMissingTicks > 0) {
+                            upstreamMissingTicks = 0
+                            val restored = RootRouter.startRouting(foundIface, activeUpstream, useVpnNow)
+                            RepeaterState.update { it.copy(upstream = RootRouter.activeOutIface) }
+                            AppLog.log("WIFI", "$activeUpstream reconnected; routing refreshed (${restored.output}).")
+                        }
+                    } else if (RootRouter.isInterfaceUp(activeUpstream)) {
+                        upstreamMissingTicks += 1
+                        if (upstreamMissingTicks < 3) {
+                            AppLog.log("WIFI", "$activeUpstream lost IP (#$upstreamMissingTicks); triggering scan & reconnect...")
+                            try {
+                                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                                @Suppress("DEPRECATION")
+                                wm?.startScan()
+                                @Suppress("DEPRECATION")
+                                wm?.reconnect()
+                            } catch (_: Exception) {}
+                            RootRouter.nudgeWifiReconnect(activeUpstream, hardReset = false)
+                        } else {
+                            AppLog.log("WIFI", "$activeUpstream still offline after 90s; cycling Wi-Fi to clear blocklist...")
+                            upstreamMissingTicks = 0
+                            RootRouter.nudgeWifiReconnect(activeUpstream, hardReset = true)
+                        }
+                    }
+                }
                 val issue = RootRouter.checkRoutingHealth(foundIface, activeUpstream, useVpnNow)
                 if (issue != null) {
                     val restored = RootRouter.startRouting(foundIface, activeUpstream, useVpnNow)
