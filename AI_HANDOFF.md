@@ -13,7 +13,7 @@ is the condition for working on it.
 
 ## 1. The app
 
-- **Name:** MiniRepeater · **version 1.2.5** (`versionCode 18`) · **License:** MIT (`LICENSE`)
+- **Name:** MiniRepeater · **version 1.2.6** (`versionCode 19`) · **License:** MIT (`LICENSE`)
 - **applicationId:** `com.khereba1.minirepeater` · **source namespace:** `com.khereba1.app`
 - **SDK:** minSdk 28, targetSdk 34, compileSdk 35
 - **Languages:** Arabic + English
@@ -163,7 +163,7 @@ command and its output are in `filesDir/app.log` and on the live log panel — a
 
 ## 9. Current state
 
-- Version 1.2.5 (`versionCode 18`) is the newest work: adds MIT `LICENSE` and integrates an upstream `wlan0` auto-reconnect watchdog inside `RepeaterService`'s 30s loop (triggers `WifiManager.startScan/reconnect` + `iw dev wlan0 scan trigger` on drop, escalates to `svc wifi disable/enable` after 90s to clear Android's SSID blocklist, and refreshes NAT routing on reconnect). The root command set is tuned to LineageOS 19.1 on the owner's
+- Version 1.2.6 (`versionCode 19`) is the newest work: adds MIT `LICENSE` and integrates an upstream `wlan0` auto-reconnect watchdog inside `RepeaterService`'s 30s loop (triggers `WifiManager.startScan/reconnect` + `iw dev wlan0 scan trigger` on drop, escalates to `svc wifi disable/enable` after 90s to clear Android's SSID blocklist, and refreshes NAT routing on reconnect). The root command set is tuned to LineageOS 19.1 on the owner's
   tablet; on another device the interface name and the dnsmasq path may differ. Keep those two as
   named constants so they are easy to change, and log them on start.
 - `com.google.zxing:core` is in the dependencies but the app has no QR feature today. If you add one

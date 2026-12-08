@@ -384,7 +384,7 @@ class RepeaterService : Service() {
             val useVpnInit = Prefs.isRouteViaVpn(this@RepeaterService)
             val res = RootRouter.startRouting(foundIface, activeUpstream, useVpnInit)
             if (res.exitCode != 0) {
-                AppLog.log("ROOT", "Routing failed: ${res.output}")
+                AppLog.log("ROOT", "Routing failed (exit=${res.exitCode}): ${res.output}")
                 stopRepeater()
                 return@launch
             }

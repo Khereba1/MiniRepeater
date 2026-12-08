@@ -168,7 +168,7 @@ object RootRouter {
             iptables -C FORWARD -i "$upstream" -o "$iface" -j ACCEPT 2>/dev/null || iptables -I FORWARD 1 -i "$upstream" -o "$iface" -j ACCEPT
             $vpnRules
             if [ -f "$PID_FILE" ]; then kill ${d}(cat "$PID_FILE") 2>/dev/null; rm -f "$PID_FILE"; fi
-            pkill -f "dnsmasq.*$iface" 2>/dev/null || true
+            for p in ${d}(pidof dnsmasq 2>/dev/null); do grep -q "minirepeater_dhcp" "/proc/${d}p/cmdline" 2>/dev/null && kill "${d}p" 2>/dev/null || true; done
             touch "$LEASE_FILE"
             /system/bin/dnsmasq --interface="$iface" --bind-interfaces --dhcp-range=$rangeStart,$rangeEnd,12h --dhcp-option=3,$gw --dhcp-option=6,8.8.8.8,1.1.1.1 --port=0 --dhcp-leasefile="$LEASE_FILE" --pid-file="$PID_FILE" </dev/null >/dev/null 2>&1 || true
             echo "OK ($sub -> $activeOutIface)"
@@ -217,7 +217,7 @@ object RootRouter {
                 done
                 iptables -t nat -D PREROUTING -i "$iface" -p udp --dport 53 -j DNAT --to-destination 8.8.8.8:53 2>/dev/null
                 iptables -t nat -D PREROUTING -i "$iface" -p tcp --dport 53 -j DNAT --to-destination 8.8.8.8:53 2>/dev/null
-                pkill -f "dnsmasq.*$iface" 2>/dev/null || true
+                for p in ${d}(pidof dnsmasq 2>/dev/null); do grep -q "minirepeater_dhcp" "/proc/${d}p/cmdline" 2>/dev/null && kill "${d}p" 2>/dev/null || true; done
             """.trimIndent()
         } else ""
 

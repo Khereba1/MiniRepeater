@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">MiniRepeater</string>
     <string name="developer_name" translatable="false">Khereba1</string>
-    <string name="footer_version" translatable="false">MiniRepeater v1.2.4 • Khereba1</string>
+    <string name="footer_version" translatable="false">MiniRepeater v1.2.6 • Khereba1</string>
     <string name="subtitle">Root Wi-Fi Repeater</string>
     <string name="status_running">Active</string>
     <string name="status_starting">Starting…</string>
